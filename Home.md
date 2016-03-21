@@ -12,6 +12,6 @@
 matplotlib逻辑栈最底层是后端，它具体实现了下面的抽象接口类：
 * FigureCanvas 对绘图表面（如“绘图纸”）的概念进行封装。
 * Renderer执行绘图动作（如“画笔”）。
-* Event处理键盘与鼠标事件这样的用户输入。
+* Event处理键盘与鼠标事件这样的用户输入。*
 对于如 Qt 这样的用户界面工具，FigureCanvas 中包含的具体实现可以完成三个任务：将自身嵌入到原生的 Qt 视窗（QtGui.QMainWindow）中，能将 matplotlib的 Renderer命令转换到canvas上（QtGui.QPainter），以及将原生Qt事件转换到matplotlib的Event框架下（ 后者产生回调信号让上行监听者进行处理）。抽象基类定义在matplotlib.backend_bases 中 ， 且 所 有 派 生 类 都 定 义 在 如
 matplotlib.backends.backend_qt4agg这样的专用模块中。对于专门生成硬拷贝输出（如 PDF、PNG、SVG 或 PS）的纯图像后端而言，FigureCanvas 的实现可能只是简单地建立一个类似文件的对象，其中定义默认的文件头、字体与宏函数，以及 Renderer 创建的个别对象（如直线、文本与矩形等）。Renderer的任务是提供底层的绘图接口，即在画布上绘图的动作。上文已经提到，最初的matplotlib 程序是一个基于GTK+的ECoG 查看器，而且很多早期设计灵感都源自当时已有的 GDK/GTK+的 API。最初 Renderer 的 API源自 GDK的 Drawable接口，后者实现了draw_point、draw_line、draw_rectangle、draw_image、draw_polygon 以及draw_glyphs 这样的基本方法。我们完成的每个不同后端——最早有 PostScript 与GD——都实现了 GDK的 Drawable，并将其转换为独立于后端的原生绘图命令。如上所述，这毫无必要地增加了后端的实现复杂度，原因是单独实现 Drawable造成函数泛滥。此后，Renderer 已经被极大的简化，将 matplotlib移植到新的用户界面或文件格式已经是非常简单的过程。一个对matplotlib 有利的设计决定是支持使用C++模板库Anti-Grain Geometry（缩写为agg[She06]）的基于像素点的核心渲染器。这是一个高性能库，可以进行2D 反锯齿渲染，生成的图像非常漂亮。matplotlib 支持将agg 后端渲染的像素缓存插入到每种支持的用户界面中，所以在不同的UI 与操作系统下都能得到精确像素点的图形。因为matplotlib生成的PNG 输出也使用agg 渲染器，所以硬拷贝与屏幕显示完全相同，也就是说在不同的UI 与操作系统下，PNG 的输出所见即所得。matplotlib的Event 框架将 key-press-event 或 mouse-motion-event 这样的潜在 UI事件映射到 KeyEvent或MouseEvent 类。用户可以连接到这些事件进行函数回调，以及图形与数据的交互，如要pick 一个或一组数据点，或对图形或其元素的某方面性质进行操
