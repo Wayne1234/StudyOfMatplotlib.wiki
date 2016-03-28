@@ -80,5 +80,6 @@ Artist层于后端之间的耦合性存在于 draw 方法中。譬如，下面�
             <td>一到多个matplotlib.lines.Line2D</td>
             <td>Axes.lines</td>
         </tr>
-
 </table>
+
+下面这个简单的 Python脚本解释了以上架构。它定义了后端，将 Figure链接至该后端，然后使用数组库numpy 创建10,000个正太分布的随机数，最后绘制出它们的柱状图。
