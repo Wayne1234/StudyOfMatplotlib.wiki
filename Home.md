@@ -38,4 +38,8 @@ matplotlib.backends.backend_qt4agg这样的专用模块中。对于专门生成�
 ### 2.2 Artis层
 Artist层次结构处于 matplotlib的中间层，负责很大一部分繁重的计算任务。延续之前将后端的 FigureCanvas 看作画纸的比喻，Artis 对象知道如何用Renderer（画笔）在画布上画出墨迹。matplotlib中的 Figure就是一个Artist 对象实例。标题、直线、刻度标记以 及 图 像 等 等 都 对 应 某个Artist 实 例（ 如 图 11.3 ）。Artist 的 基 类 是matplotlib.artist.Artist，其中包含所有 Artist的共享属性，包括从美工坐标系统到画布坐标系统的变换（后面将详细介绍）、可见性、定义用户可绘制区域的剪切板、标签，以及处理“选中”这样的用户交互动作的接口，即在美工层检测鼠标点击事件。
 ![Figure 11.2 A](https://github.com/Wayne1234/show/blob/master/Figure%2011.2A.png)
+<br>图11.2：matplotlib 生成的图形
 ![Figure 11.3](https://github.com/Wayne1234/show/blob/master/Figure%2011.3.png)
+<br>图11.3：用于绘制图11.2的Artist 实例的层次结构
+<br>
+Artist层于后端之间的耦合性存在于 draw 方法中。譬如，下面假想的SomeArtist 类是Artist的子类，它要实现的关键方法是 draw，用来传递给后端的渲染器。Artist不知道渲染器要向哪种后端进行绘制（PDF、SVG 与GTK+绘图区等），但知道 Renderer的 API，并且会调用适当的方法（draw_text 或 draw_path）。因为 Renderer 能访问画布，并且知道如何绘制，所以 draw方法将 Artist的抽象表示转换为像素缓存中的颜色、SVG 文件中的轨迹或者其他具体表示。
