@@ -42,4 +42,43 @@ Artist层次结构处于 matplotlib的中间层，负责很大一部分繁重的
 ![Figure 11.3](https://github.com/Wayne1234/show/blob/master/Figure%2011.3.png)
 <br>图11.3：用于绘制图11.2的Artist 实例的层次结构
 <br>
+<br>
 Artist层于后端之间的耦合性存在于 draw 方法中。譬如，下面假想的SomeArtist 类是Artist的子类，它要实现的关键方法是 draw，用来传递给后端的渲染器。Artist不知道渲染器要向哪种后端进行绘制（PDF、SVG 与GTK+绘图区等），但知道 Renderer的 API，并且会调用适当的方法（draw_text 或 draw_path）。因为 Renderer 能访问画布，并且知道如何绘制，所以 draw方法将 Artist的抽象表示转换为像素缓存中的颜色、SVG 文件中的轨迹或者其他具体表示。
+
+    class SomeArtist(Artist):
+	'An example Artist that implements the draw method'
+	
+	def draw(self,render):
+		"""Call the appropriate renderer methods to paint self onto canvas"""
+		if not self.get_visible(); return
+		
+		#create some objects and use renderer to draw self here
+		renderer.draw_path(graphics_context,path,transform)
+
+该层次结构中有两种类型的 Artist。基本 Artist 表示我们在图形中能看到的一类对象，如Line2D、Rectangle、Circle 与Text。复合 Artist 是Artist 的集合，如Axis、Tick、与 Figure。每个复合Artsit 可能包含其他复合 Artist 与基本Artist。譬如，Figure包含个或多个Axes，并且Figure的背景是基本的 最重要的复合 Artist 是 Axes，其中定义了大多数 matplot的绘图方法。Axes不仅仅大多数构成绘图背景（如标记、轴线、网格线、色块等）的图形元素，还包括了大量生成本 Artist并添加到Axes 实例中的帮助函数。譬如，表11.1列出了一些Axes函数，这些
+函数进行对象的绘制，并将它们存储在Axes实例中。
+<br>
+表11.1：Axes的方法样例及其创建的Artist 实例<br>
+<table>
+        <tr>
+            <th>方法</th>
+            <th>创建对象</th>
+            <th>存储位置</th>
+        </tr>
+        <tr>
+            <td>Axes.imshow</td>
+            <td>一到多个matplotlib.image.AxesImage</td>
+            <td>Axes.images</td>
+        </tr>
+        <tr>
+            <td>Axes.hist</td>
+            <td>大量matplotlib.patch.Rectangle</td>
+            <td>Axes.patches</td>
+        </tr>
+        <tr>
+            <td>Axes.plot</td>
+            <td>一到多个matplotlib.lines.Line2D</td>
+            <td>Axes.lines</td>
+        </tr>
+
+</table>
